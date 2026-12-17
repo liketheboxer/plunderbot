@@ -13,9 +13,9 @@ T0 = datetime(2026, 9, 29, 20, 0, tzinfo=timezone.utc)
 
 # ------------------------------------------------------------ profiles
 def test_profiles_are_consistent():
-    assert len(games.GAMES) == 18
-    assert len({g.key for g in games.GAMES}) == 18
-    assert sum(g.crew_call for g in games.GAMES) == 17  # "Server event" is only for Voyages
+    assert len(games.GAMES) == 19
+    assert len({g.key for g in games.GAMES}) == 19
+    assert sum(g.crew_call for g in games.GAMES) == 18  # "Server event" is only for Voyages
     for g in games.GAMES:
         assert g.sizes and g.tags
         assert g.open_ended or all(2 <= s.capacity <= 25 for s in g.sizes)
@@ -386,3 +386,18 @@ def test_slay_the_spire_2_by_any_of_its_names():
     assert thread_matches(sts, "Slay the Spire 2") and thread_matches(sts, "Slay the Spire II - co-op")
     from plunderbot.news_logic import default_source
     assert default_source("sts2") == ("steam", "2868840")
+
+
+def test_clerks_and_quirks_by_any_of_its_names():
+    cq = games.get("clerks")
+    assert cq.name == "Clerks & Quirks" and cq.default_size.capacity == 4 and cq.crew_call
+    for role in ("Clerks & Quirks", "Clerks and Quirks", "clerks & quirks", "Clerks"):
+        assert cq.matches_role_name(role)
+    from plunderbot.cogs.noticeboard import thread_matches
+    assert thread_matches(cq, "Clerks & Quirks") and thread_matches(cq, "Clerks and Quirks - co-op")
+    from plunderbot.news_logic import default_source
+    assert default_source("clerks") == ("steam", "3454860")
+    from plunderbot.parley_actions import game_in
+    assert game_in("Clerks & Quirks demo night").key == "clerks"
+    # Discord allows at most 25 choices on a slash command option
+    assert len(games.GAMES) <= 25

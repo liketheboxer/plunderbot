@@ -92,6 +92,8 @@ GAMES: tuple[GameProfile, ...] = (
     GameProfile("lethal", "Lethal Company", "Lethal Company", _upto(4), ("Quota run",)),
     GameProfile("sts2", "Slay the Spire 2", "Slay the Spire", _upto(4),
                 ("Co-op climb", "Ascension", "Unlocks", "Casual run"), aliases=("Slay the Spire II", "StS2")),
+    GameProfile("clerks", "Clerks & Quirks", "Clerks & Quirks", _upto(4),
+                ("New run", "Demo", "Unlocks", "Casual run"), aliases=("Clerks and Quirks", "Clerks")),
     GameProfile("hangout", "1 Player Hangout", "Hangout", (CrewSize("Hangout", OPEN_CAPACITY),),
                 ("Parallel play", "Just chatting", "Watch party"), open_ended=True),
     GameProfile("event", "Server event", "Event", (CrewSize("Event", OPEN_CAPACITY),),

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 (2026-12-17): Clerks & Quirks
+
+- **Clerks & Quirks** joins the games: crews of 2 to 4, activities New run, Demo, Unlocks and Casual run, 🏪 on its cards, Steam news in the Crow's Nest (app 3454860; the game is unreleased, so for now that's dev announcements and demo news), and its ping role and forum thread found under "Clerks & Quirks", "Clerks and Quirks" or "Clerks". It shows up in `/crew start`, `/voyage create`, the `/admin crew` game lists, the Game Index, Follow games and Daisho with no other setup.
+- Tests: Clerks & Quirks by each of its names, and a check that the game list stays within Discord's 25 choices per option (19 now).
+
 ## 1.9.0 (2026-11-23): the next card waits its turn, the Viceroy's Yar, and Slay the Spire 2
 
 - **When a repeating voyage's next card goes up.** Until now the next voyage in a series was posted the moment the last one set sail. It can now wait until a while after the last one ends (its start plus its length): 1 hour to 3 days, or as before. `/admin voyages repeatwait` sets the server's; `repeat_wait` on `/voyage create` and `/voyage edit` (or the voyage's form on Daisho) gives a series its own, carried along the series. The waiting voyage is saved straight away, so `/voyage list`, `/voyage edit`, `/voyage cancel` and Daisho all see it (with when its card goes up), but its card, buttons and Discord Event only appear when its time comes. It always goes up in time for its first reminder or lobby thread, and at least an hour before it starts. Cancelling or skipping a voyage still posts the next one straight away.

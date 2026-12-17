@@ -28,6 +28,7 @@ STEAM_APPS: dict[str, int] = {
     "rivals": 2767030,
     "lethal": 1966720,
     "sts2": 2868840,
+    "clerks": 3454860,  # unreleased; its Steam page posts dev announcements and demo news
 }
 
 STEAM_NEWS_URL = ("https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/"
