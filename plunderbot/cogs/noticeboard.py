@@ -111,17 +111,36 @@ class FollowButton(discord.ui.DynamicItem[discord.ui.Button], template=r"noticeb
 
 
 class FollowPicker(discord.ui.View):
-    def __init__(self, cog: "Noticeboard", options: list[discord.SelectOption]):
+    """Two dropdowns (1.10.1): "Pick games to add" lists only the games not followed yet and always shows
+    its placeholder, so a new game can't hide behind the arrow of a dropdown full of chips; "Games you
+    follow" lists the followed ones, all ticked, for unticking."""
+
+    def __init__(self, cog: "Noticeboard", to_add: list[discord.SelectOption],
+                 following: list[discord.SelectOption]):
         super().__init__(timeout=600)
         self.cog = cog
-        select = discord.ui.Select(placeholder="Games to follow", options=options, min_values=0,
-                                   max_values=len(options))
-        select.callback = self.chosen
-        self.select = select
-        self.add_item(select)
+        self.followed_keys = [o.value for o in following]
+        self.add_select = self.keep_select = None
+        if to_add:
+            self.add_select = discord.ui.Select(placeholder="➕ Pick games to add…", options=to_add,
+                                                min_values=1, max_values=len(to_add), row=0)
+            self.add_select.callback = self.added
+            self.add_item(self.add_select)
+        if following:
+            self.keep_select = discord.ui.Select(placeholder="Games you follow (untick to stop)", options=following,
+                                                 min_values=0, max_values=len(following), row=1)
+            self.keep_select.callback = self.kept
+            self.add_item(self.keep_select)
 
-    async def chosen(self, interaction: discord.Interaction) -> None:
-        await self.cog.apply_follow(interaction, list(self.select.values))
+    @property
+    def select(self):  # the one dropdown, when there is only one
+        return self.add_select or self.keep_select
+
+    async def added(self, interaction: discord.Interaction) -> None:
+        await self.cog.apply_follow(interaction, self.followed_keys + list(self.add_select.values))
+
+    async def kept(self, interaction: discord.Interaction) -> None:
+        await self.cog.apply_follow(interaction, list(self.keep_select.values))
 
 
 def follow_view() -> discord.ui.View:
@@ -665,12 +684,19 @@ class Noticeboard(commands.GroupCog, group_name="noticeboard",
             await interaction.response.send_message(voice.say("colours_gone"), ephemeral=True)
             return
         wearing = {r.id for r in interaction.user.roles}
-        options = [discord.SelectOption(label=e["name"][:100], value=e["key"], emoji=partial_emoji(e["emoji"]),
-                                        default=e["role_id"] in wearing) for e in entries[:25]]
+
+        def option(e, followed: bool) -> discord.SelectOption:
+            return discord.SelectOption(label=e["name"][:100], value=e["key"], emoji=partial_emoji(e["emoji"]),
+                                        default=followed)
+
+        to_add = [option(e, False) for e in entries if e["role_id"] not in wearing][:25]
+        following = [option(e, True) for e in entries if e["role_id"] in wearing][:25]
         s = await self.bot.db.get_settings(interaction.guild_id)
         forum = f"<#{s.forum_channel_id}>" if s.forum_channel_id else "the game forum"
-        await interaction.response.send_message(voice.say("follow_prompt", forum=forum),
-                                                view=FollowPicker(self, options), ephemeral=True)
+        text = voice.say("follow_prompt", forum=forum)
+        if not to_add:
+            text += "\n" + voice.say("follow_all")
+        await interaction.response.send_message(text, view=FollowPicker(self, to_add, following), ephemeral=True)
 
     async def apply_follow(self, interaction: discord.Interaction, chosen_keys: list[str]) -> None:
         await interaction.response.defer()  # Discord allows 3 seconds; this can take longer

@@ -344,6 +344,9 @@ LINES: dict[str, list[str]] = {
         "Which games shall I keep you posted on? You'll get each game's ping role and I'll add you to its "
         "thread in {forum}.",
     ],
+    "follow_all": [
+        "You're following every game we sail, you magnificent barnacle! Untick any you'd rather not hear about.",
+    ],
     "follow_done": [
         "Crow's nest updated! {changes}",
     ],

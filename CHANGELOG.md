@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.1 (2026-12-17): new games stand out in Follow games
+
+- **Follow games has two dropdowns.** It used to be one dropdown with everything you follow already ticked, and Discord shows ticked choices as chips in the closed box. Someone following nearly everything saw a box full of chips, and a new game (Clerks & Quirks) sat unticked behind the small arrow, where it looked missing. Now **➕ Pick games to add…** lists only the games you don't follow yet and always shows its prompt, and **Games you follow** lists the rest, ticked, for unticking. Adding keeps everything you already follow. If you follow every game, PlunderBot says so and shows only the second dropdown. `/follow` opens the same picker.
+- Tests: the picker splits new games from followed ones, adds without dropping any, and unticks only what was unticked.
+
 ## 1.10.0 (2026-12-17): Clerks & Quirks
 
 - **Clerks & Quirks** joins the games: crews of 2 to 4, activities New run, Demo, Unlocks and Casual run, 🏪 on its cards, Steam news in the Crow's Nest (app 3454860; the game is unreleased, so for now that's dev announcements and demo news), and its ping role and forum thread found under "Clerks & Quirks", "Clerks and Quirks" or "Clerks". It shows up in `/crew start`, `/voyage create`, the `/admin crew` game lists, the Game Index, Follow games and Daisho with no other setup.

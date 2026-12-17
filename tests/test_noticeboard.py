@@ -292,6 +292,30 @@ async def test_follow_and_unfollow(index_env):
     assert "Stopped following Sea of Thieves" in done.response.edited[0]["content"]
 
 
+async def test_follow_picker_splits_new_games_from_followed(index_env):
+    bot, cog, guild, sot, fort = index_env
+    member = Member(1)
+    await cog.apply_follow(interaction(guild, member), ["sot"])
+    inter = interaction(guild, member)
+    await cog.open_follow(inter)
+    view = inter.response.sent[0][1]["view"]
+    # the game not followed yet gets its own dropdown, never hidden among ticked chips (1.10.1)
+    assert [o.value for o in view.add_select.options] == ["fortnite"]
+    assert not any(o.default for o in view.add_select.options)
+    assert [(o.value, o.default) for o in view.keep_select.options] == [("sot", True)]
+    # adding keeps what's followed; unticking in the other drops only that one
+    view.add_select._values = ["fortnite"]
+    await view.added(interaction(guild, member))
+    assert {r.id for r in member.roles} == {R + 1, R + 2}
+    inter = interaction(guild, member)
+    await cog.open_follow(inter)
+    view = inter.response.sent[0][1]["view"]
+    assert view.add_select is None and "every game" in inter.response.sent[0][0]
+    view.keep_select._values = ["fortnite"]
+    await view.kept(interaction(guild, member))
+    assert {r.id for r in member.roles} == {R + 2}
+
+
 async def test_onboarding_follow_button(index_env):
     bot, cog, guild, *_ = index_env
     (item,) = await cog.onboarding_items(guild)
